@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dagen i felt – prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: arbeidsverktøy, rolig og tydelig – laget for én hånd, hansker og dårlig lys.
+IDEA: et arbeidsark på byggeplassen: én tydelig neste oppgave, store knapper, signalfarge for handling.
+PICTURE: selve telefonen er bildet; testpanelet står ved siden av.
+COLOUR and TYPE: grafitt #1b2127, hvit, signaloransje #ff6a13 for handling, rød for oppfølging, blå for info. Inter.
+LAYOUT: telefonramme midt på skjermen, testpanel til høyre på bred skjerm, fullskjerm-app på mobil.
+*/
+:root{color-scheme:light;--bg:#e9ecef;--ink:#1b2127;--mut:#5b6670;--line:#dfe3e7;--card:#fff;--acc:#ff6a13;--accd:#d9530a;--red:#d92d20;--redbg:#fdecea;--ok:#127a5a;--okbg:#e3f4ee;--blue:#1d5fd1;--bluebg:#e7efff;--amb:#a15c00;--ambbg:#fff2dc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stage{min-height:100vh;display:flex;gap:32px;justify-content:center;align-items:flex-start;padding:28px 16px}
+.phone{width:390px;height:800px;background:#f4f5f7;border-radius:44px;border:10px solid #111;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);overflow:hidden;position:relative;display:flex;flex-direction:column;flex:none}
+.notch{height:30px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center;padding:0 26px;flex:none}
+.app{flex:1;overflow-y:auto;position:relative}
+.scr{display:none;min-height:100%;padding-bottom:96px}.scr.on{display:block}
+.top{background:var(--ink);color:#fff;padding:14px 18px 20px}
+.top h1{font-size:24px;line-height:1.15;margin:4px 0 2px;font-weight:800}
+.top .sub{color:#c3cad1;font-size:14px}
+.co{display:inline-flex;align-items:center;gap:6px;background:#2c353e;border-radius:99px;padding:3px 10px 3px 4px;font-size:12px;font-weight:700;color:#fff}
+.co i{width:18px;height:18px;border-radius:50%;display:inline-block}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}
+.prog{height:8px;background:#38424c;border-radius:8px;margin-top:14px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);border-radius:8px;transition:width .4s}
+.iconbtn{border:0;background:#2c353e;color:#fff;border-radius:12px;min-height:44px;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.pad{padding:16px}
+.lbl{font-size:13px;font-weight:700;color:var(--mut);margin:18px 2px 8px}
+.hero{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 6px 18px -8px rgba(0,0,0,.25);border:2px solid var(--acc)}
+.hero .t{font-size:30px;font-weight:800;line-height:1}
+.hero h2{font-size:20px;margin:8px 0 4px;line-height:1.2}
+.addr{color:var(--mut);font-size:15px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.btn{border:0;border-radius:14px;min-height:52px;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px}
+.btn.pri{background:var(--acc);color:#fff}.btn.pri:active{background:var(--accd)}
+.btn.sec{background:#eef0f3;color:var(--ink)}
+.btn.big{width:100%;min-height:60px;font-size:18px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.job{background:var(--card);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center;width:100%;border:0;text-align:left;margin-bottom:10px;min-height:72px}
+.job .tm{font-weight:800;font-size:17px;width:52px;flex:none}
+.job .nm{font-weight:600;line-height:1.25}.job .ad{color:var(--mut);font-size:14px}
+.pill{font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.p-plan{background:#eef0f3;color:var(--mut)}.p-ok{background:var(--okbg);color:var(--ok)}.p-fu{background:var(--redbg);color:var(--red)}.p-part{background:var(--ambbg);color:var(--amb)}.p-away{background:var(--bluebg);color:var(--blue)}
+.bar{background:var(--card);padding:12px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.back{border:0;background:#eef0f3;border-radius:12px;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.bar b{font-size:17px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:15px;color:var(--mut)}
+.big1{font-size:22px;font-weight:800;line-height:1.2;margin:0}
+.person{display:flex;align-items:center;gap:12px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--bluebg);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.sticky{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 18px;background:linear-gradient(transparent,#f4f5f7 30%)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:16px;min-height:84px;padding:12px;text-align:left;font-weight:700;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.opt small{font-weight:500;color:var(--mut);font-size:13px}
+.opt.sel{border-color:var(--acc);background:#fff4ec}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:99px;min-height:44px;padding:0 14px;font-weight:600;font-size:14px}
+.chip.sel{border-color:var(--ink);background:var(--ink);color:#fff}
+textarea,input[type=text],input[type=tel]{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px;font:16px Inter,system-ui,sans-serif;background:#fff}
+input.bad{border-color:var(--red)}
+.err{color:var(--red);font-size:13px;font-weight:600;margin:6px 2px 0;min-height:0}
+textarea{min-height:76px;resize:none}
+.check{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;font-size:14px;cursor:pointer}
+.check input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--acc)}
+.check.bad{border-color:var(--red)}
+.done{text-align:center;padding:48px 22px 0}
+.ring{width:110px;height:110px;border-radius:50%;background:var(--okbg);color:var(--ok);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;animation:pop .45s ease-out}
+.ring.warn{background:var(--ambbg);color:var(--amb)}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.ring{animation:none}.prog i{transition:none}}
+.done h2{font-size:26px;margin:0 0 6px}
+.muted{color:var(--mut)}
+.nav{position:absolute;left:0;right:0;bottom:0;height:78px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;z-index:5}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--mut);min-height:60px}
+.nav button.on{color:var(--ink)}
+.nav .plus{width:56px;height:56px;border-radius:18px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;margin-top:-26px;box-shadow:0 8px 16px -6px rgba(255,106,19,.7)}
+.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.st{background:#fff;border-radius:16px;padding:14px}
+.st b{display:block;font-size:30px;line-height:1}.st span{font-size:13px;color:var(--mut);font-weight:600}
+.st.r b{color:var(--red)}
+.urg{background:var(--redbg);border-radius:16px;padding:14px;border:0;width:100%;text-align:left;margin-bottom:10px;display:block}
+.urg b{color:var(--red)}
+.emp{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px}
+.emp .row{margin-bottom:6px}
+.mini{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.lead{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px}
+.lead .row{align-items:flex-start}
+.small{border:0;border-radius:10px;min-height:40px;padding:0 12px;font-weight:700;font-size:13px;background:#eef0f3}
+.note{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:flex-start;background:#fff;border-radius:14px;padding:12px;margin-top:6px}
+.note svg{flex:none}
+.sheet{position:absolute;inset:0;background:rgba(17,20,24,.5);display:none;align-items:flex-end;z-index:9}
+.sheet.on{display:flex}
+.sheet>div{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:20px 18px 26px;max-height:85%;overflow:auto}
+.sheet h2{margin:0 0 8px;font-size:20px}
+.yes,.no{list-style:none;padding:0;margin:8px 0 14px}
+.yes li,.no li{padding:8px 0 8px 30px;position:relative;border-bottom:1px solid var(--line);font-size:15px}
+.yes li::before{content:"";position:absolute;left:4px;top:13px;width:14px;height:8px;border-left:3px solid var(--ok);border-bottom:3px solid var(--ok);transform:rotate(-45deg)}
+.no li::before,.no li::after{content:"";position:absolute;left:4px;top:18px;width:16px;height:3px;background:var(--red);transform:rotate(45deg)}
+.no li::after{transform:rotate(-45deg)}
+.toast{position:absolute;left:16px;right:16px;bottom:94px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:8}
+.toast.on{opacity:1;transform:none}
+.demo{font-size:11px;color:var(--mut);text-align:center;margin-top:16px}
+.login{padding:28px 18px}
+.login h1{font-size:28px;margin:6px 0 4px;line-height:1.1}
+.user{width:100%;border:0;background:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;text-align:left;margin-bottom:10px;min-height:68px}
+.user .av{width:42px;height:42px;font-size:14px}
+.cohead{display:flex;align-items:center;gap:8px;font-weight:800;margin:20px 2px 10px}
+.cohead i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.deny{text-align:center;padding:40px 22px 0}
+.deny .ring{background:var(--bluebg);color:var(--blue)}
+/* testpanel */
+.panel{width:360px;background:#fff;border-radius:20px;padding:20px;box-shadow:0 10px 30px -18px rgba(0,0,0,.4);flex:none}
+.panel h2{font-size:18px;margin:0 0 4px}.panel p{font-size:14px;color:var(--mut);margin:0 0 12px}
+.task{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.task b{font-size:14px}.task div{font-size:13px;color:var(--mut);margin:4px 0 8px}
+.task.run{border-color:var(--acc);background:#fff7f1}
+.tbtn{border:0;border-radius:10px;min-height:40px;padding:0 12px;font-weight:700;font-size:13px;background:#eef0f3}
+.tbtn.go{background:var(--ink);color:#fff}
+.live{font-variant-numeric:tabular-nums;font-weight:800;font-size:14px}
+.res{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}.res td,.res th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left}.res td:nth-child(n+3){text-align:right;white-space:nowrap}
+.ptoggle{display:none}
+@media(max-width:820px){
+ .stage{padding:0;display:block}
+ .phone{width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none}
+ .notch{display:none}
+ .panel{position:fixed;inset:auto 8px 8px 8px;width:auto;max-height:75vh;overflow:auto;z-index:20;display:none}
+ .panel.on{display:block}
+ .ptoggle{display:block;position:fixed;top:10px;right:10px;z-index:21;border:0;border-radius:10px;background:rgba(255,255,255,.9);font-size:12px;font-weight:700;min-height:36px;padding:0 10px}
+}
+</style>
+</head>
+<body>
+<button class="ptoggle" id="ptog">Testmodus</button>
+<div class="stage">
+ <div class="phone" id="phone">
+  <div class="notch"><span id="clk">07:46</span><span>4G · 82 %</span></div>
+  <div class="app" id="app">
+
+   <!-- INNLOGGING -->
+   <section class="scr on" id="s-login">
+    <div class="login">
+     <div class="co" style="background:var(--ink)"><i style="background:var(--acc)"></i>Dagen i felt</div>
+     <h1>Hvem logger inn?</h1>
+     <p class="muted" style="margin:0">Demo-innlogging. Hver bruker ser bare data fra sitt eget firma, og bare det rollen trenger.</p>
+     <div id="users"></div>
+    </div>
+   </section>
+
+   <!-- I DAG (felt) -->
+   <section class="scr" id="s-today">
+    <div class="top">
+     <div class="row"><span class="co" id="coTag"></span><span class="sp"></span>
+      <button class="iconbtn" data-open="privacy" aria-label="Hva ser kontoret?"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Hva ser kontoret?</button></div>
+     <div class="sub" id="dato" style="margin-top:12px">Torsdag</div><h1 id="hi">God morgen</h1>
+     <div class="sub" id="progtxt" style="margin-top:8px"></div>
+     <div class="prog"><i id="progbar"></i></div>
+    </div>
+    <div class="pad">
+     <div id="heroWrap"></div>
+     <div class="lbl" id="restLbl">Resten av dagen</div>
+     <div id="list"></div>
+     <button class="small" data-go="login" style="margin-top:8px">Logg ut</button>
+     <div class="demo" id="demoLine">Prototype med fiktive data</div>
+    </div>
+   </section>
+
+   <!-- OPPDRAG -->
+   <section class="scr" id="s-job">
+    <div class="bar"><button class="back" data-go="today" aria-label="Tilbake"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 5l-7 7 7 7"/></svg></button><b id="jTitleBar">Oppdrag</b></div>
+    <div class="pad" id="jobBody"></div>
+    <div class="sticky"><button class="btn pri big" id="regBtn">Registrer jobb</button></div>
+   </section>
+
+   <!-- REGISTRER -->
+   <section class="scr" id="s-reg">
+    <div class="bar"><button class="back" data-go="job" aria-label="Tilbake"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 5l-7 7 7 7"/></svg></button><b id="rTitle">Registrer</b></div>
+    <div class="pad">
+     <div class="lbl" style="margin-top:4px">Hvordan gikk det?</div>
+     <div class="grid2" id="opts"></div>
+     <div class="lbl">Legg til (valgfritt)</div>
+     <div class="chips" id="tags"></div>
+     <div class="lbl">Kort notat (valgfritt)</div>
+     <textarea id="note" maxlength="200" placeholder="F.eks. «Dør til bod, ca. 80 cm»"></textarea>
+     <div class="note" style="margin-bottom:70px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/></svg><span>Skriv bare det kontoret trenger. Ikke skriv helseopplysninger eller andre sensitive opplysninger om kunden.</span></div>
+    </div>
+    <div class="sticky"><button class="btn pri big" id="saveBtn" disabled>Velg status først</button></div>
+   </section>
+
+   <!-- BEKREFTET -->
+   <section class="scr" id="s-done">
+    <div class="done">
+     <div class="ring" id="dRing"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+     <h2 id="dTitle">Registrert</h2>
+     <p class="muted" id="dSub"></p>
+     <div class="card" style="text-align:left;margin-top:20px" id="dNext"></div>
+     <button class="btn sec big" id="undoBtn" style="margin-top:4px">Angre</button>
+    </div>
+   </section>
+
+   <!-- HENVENDELSE -->
+   <section class="scr" id="s-lead">
+    <div class="bar"><button class="back" data-go="home" aria-label="Tilbake"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 5l-7 7 7 7"/></svg></button><b>Ny henvendelse</b></div>
+    <div class="pad" style="padding-bottom:100px">
+     <div class="lbl" style="margin-top:4px">Navn *</div><input type="text" id="lName" placeholder="F.eks. Hanne Strand" autocomplete="off"><div class="err" id="eName"></div>
+     <div class="lbl">Telefon (valgfritt)</div><input type="tel" id="lTel" inputmode="numeric" placeholder="8 siffer" autocomplete="off"><div class="err" id="eTel"></div>
+     <label class="check" id="consentBox"><input type="checkbox" id="lConsent"><span><b>Kunden har sagt ja til å bli kontaktet</b><br><span class="muted">Påkrevd når du lagrer telefonnummer.</span></span></label><div class="err" id="eConsent"></div>
+     <div class="lbl">Interessert i</div><div class="chips" id="lInt"></div>
+     <div class="lbl">Følg opp</div><div class="chips" id="lWhen"></div>
+     <div class="note" style="margin-top:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/></svg><span>Vi lagrer bare navn, telefon og interesse. Henvendelser uten oppfølging slettes automatisk etter 90 dager.</span></div>
+    </div>
+    <div class="sticky"><button class="btn pri big" id="leadSave">Lagre henvendelse</button></div>
+   </section>
+
+   <!-- KONTOR -->
+   <section class="scr" id="s-office">
+    <div class="top"><div class="row"><span class="co" id="coTag2"></span></div><h1 style="margin-top:12px">Status i dag</h1><div class="sub" id="offSub">Oppdateres når feltfolka registrerer</div></div>
+    <div class="pad">
+     <div class="stat" id="stats"></div>
+     <div class="lbl">Trenger oppfølging</div><div id="urgent"></div>
+     <div class="lbl">Henvendelser å følge opp</div><div id="leads"></div>
+     <div class="lbl">Per ansatt</div><div id="emps"></div>
+     <div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span>Ingen posisjonsdata lagres. Kontoret ser status på oppdrag i eget firma – ikke hvor de ansatte er, og ikke andre firmaers data.</span></div>
+     <button class="small" data-go="login" style="margin-top:12px">Logg ut</button>
+    </div>
+   </section>
+
+   <!-- BEGRENSET TILGANG -->
+   <section class="scr" id="s-denied">
+    <div class="deny">
+     <div class="ring"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+     <h2 style="font-size:26px;margin:0 0 8px">Begrenset tilgang</h2>
+     <p class="muted" id="denyTxt">Dette oppdraget tilhører et annet firma.</p>
+     <div class="card" style="text-align:left;margin-top:18px">
+      <h3>Hvorfor ser jeg dette?</h3>
+      <div style="font-size:15px">Hvert firma har sine egne kunder, oppdrag og registreringer. Du har bare tilgang til data fra <b id="denyCo">ditt firma</b>, slik at kundeopplysninger ikke deles på tvers av bedrifter.</div>
+     </div>
+     <button class="btn pri big" id="denyBack">Tilbake til min oversikt</button>
+    </div>
+   </section>
+
+   <div class="toast" id="toast"></div>
+   <div class="sheet" id="privacy"><div>
+    <h2>Hva ser kontoret?</h2>
+    <p class="muted" style="margin:0">Du bestemmer hva som deles – appen sporer deg ikke.</p>
+    <div class="lbl">Kontoret i ditt firma ser</div>
+    <ul class="yes"><li>Status på oppdrag du registrerer</li><li>Notatet du skriver</li><li>Klokkeslettet du registrerte</li><li>Henvendelser du legger inn</li></ul>
+    <div class="lbl">Ingen ser</div>
+    <ul class="no"><li>Hvor du er eller ruten du kjører</li><li>Hvor lenge du er på hver adresse</li><li>Data fra andre firmaer – eller ditt firmas data fra utsiden</li></ul>
+    <button class="btn pri big" data-close="privacy">Skjønner</button>
+   </div></div>
+  </div>
+  <nav class="nav" id="nav">
+   <button data-go="home" class="on" id="n-home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span id="n-home-l">I dag</span></button>
+   <button data-go="lead" id="n-lead" aria-label="Ny henvendelse"><span class="plus"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M12 5v14M5 12h14"/></svg></span>Henvendelse</button>
+   <button data-open="privacy" id="n-priv"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Personvern</button>
+  </nav>
+ </div>
+
+ <aside class="panel" id="panel">
+  <h2>Testmodus</h2>
+  <p>For testleder. Start en oppgave og la testpersonen bruke telefonen. Tid og trykk måles, og oppgaven stopper når målet er nådd. Prototypen nullstilles og riktig bruker logges inn når du starter.</p>
+  <div class="row" style="margin-bottom:12px"><input type="text" id="tp" value="P1" aria-label="Testperson" style="width:90px;padding:8px 10px"><span class="sp"></span><button class="tbtn" id="reset">Nullstill</button></div>
+  <div id="tasks"></div>
+  <table class="res"><thead><tr><th>Person</th><th>Oppg.</th><th>Tid</th><th>Trykk</th><th>Utfall</th></tr></thead><tbody id="resBody"><tr><td colspan="5" class="muted">Ingen målinger ennå</td></tr></tbody></table>
+  <button class="tbtn go" id="copy" style="width:100%">Kopier resultater</button>
+  <textarea id="copyBox" style="display:none;margin-top:8px;font-size:12px" readonly></textarea>
+ </aside>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC={nav:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l18-8-8 18-2-8z"/></svg>',tel:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',sms:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h16v11H9l-5 4z"/></svg>',lock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'};
+const STAT={plan:['Planlagt','p-plan'],ok:['Ferdig','p-ok'],part:['Delvis ferdig','p-part'],fu:['Trenger oppfølging','p-fu'],away:['Kunde ikke hjemme','p-away']};
+const OPTS=[['ok','Ferdig','Alt gjort som avtalt'],['part','Delvis ferdig','Må tilbake'],['fu','Trenger oppfølging','Kontoret må ta grep'],['away','Kunde ikke hjemme','Avtal ny tid']];
+const TAGS=['Kunden vil ha tilbud','Må bestille materiell','Ny befaring','Avvik eller skade','Tok bilder'];
+const CO={nordlys:{name:'Nordlys Bygg AS',col:'#ff6a13'},fjell:{name:'Fjellbu Elektro AS',col:'#3aa0ff'}};
+const USERS=[
+ {id:'emil',name:'Emil Haugen',title:'Tømrer',role:'felt',co:'nordlys'},
+ {id:'line',name:'Line Bakke',title:'Kontorleder',role:'kontor',co:'nordlys'},
+ {id:'sara',name:'Sara Lie',title:'Elektriker',role:'felt',co:'fjell'},
+ {id:'ole',name:'Ole Moen',title:'Daglig leder',role:'kontor',co:'fjell'}];
+const INIT=()=>({jobs:[
+ {id:'N-101',co:'nordlys',who:'emil',t:'08:00',title:'Bytte terrassedør',addr:'Storgata 12, Hamar',cust:'Kari Lunde',role:'Huseier',tel:'412 34 567',info:'Ny dør står i garasjen. Kunden jobber hjemmefra – ring på før du går inn.',st:'plan'},
+ {id:'N-102',co:'nordlys',who:'emil',t:'10:30',title:'Befaring nytt bad',addr:'Furuveien 3, Stange',cust:'Per Olsen',role:'Huseier',tel:'934 11 220',info:'Ønsker pris på totalrenovering. Ta mål av rom og sluk.',st:'plan'},
+ {id:'N-103',co:'nordlys',who:'emil',t:'13:00',title:'Kjøkkenmontering, dag 2',addr:'Vangsvegen 40, Hamar',cust:'Nina Berg',role:'Styreleder, sameiet',tel:'470 55 812',info:'Nøkkel i nøkkelboks, kode fås av Nina. Benkeplate leveres ca. 12:30.',st:'plan'},
+ {id:'N-104',co:'nordlys',who:'emil',t:'15:30',title:'Reklamasjon: trekk i vindu',addr:'Parkgata 21, Hamar',cust:'Ahmed Rahman',role:'Leietaker',tel:'401 98 765',info:'Vindu i stue montert i september. Sjekk tetting og justering.',st:'plan'},
+ {id:'N-201',co:'nordlys',who:'thomas',t:'07:30',title:'Tilbygg, dag 4',addr:'Løtenvegen 8, Løten',cust:'Familien Dahl',role:'Huseier',tel:'922 00 114',info:'',st:'part'},
+ {id:'N-202',co:'nordlys',who:'liv',t:'08:00',title:'Maling av trappeoppgang',addr:'Grønnegata 30, Hamar',cust:'Grønnegata borettslag',role:'Vaktmester',tel:'413 77 020',info:'',st:'fu',note:'Feil farge levert – må bestilles på nytt'},
+ {id:'F-301',co:'fjell',who:'sara',t:'08:00',title:'Bytte sikringsskap',addr:'Kirkevegen 5, Ringsaker',cust:'Tor Evensen',role:'Huseier',tel:'905 43 210',info:'Strømmen må være av ca. 2 timer. Kunden er varslet.',st:'plan'},
+ {id:'F-302',co:'fjell',who:'sara',t:'11:00',title:'Montere ladeboks',addr:'Brugata 14, Brumunddal',cust:'Mona Nilsen',role:'Huseier',tel:'468 12 345',info:'Kabel ligger klar i garasjen.',st:'plan'},
+ {id:'F-303',co:'fjell',who:'sara',t:'14:00',title:'Feilsøking jordfeil',addr:'Sjøgata 2, Hamar',cust:'Sjøgata Kafé',role:'Driftsleder',tel:'622 00 900',info:'Jordfeilbryter løser ut om morgenen.',st:'plan'}],
+ leads:[{id:'L1',co:'fjell',name:'Rune Bakken',tel:'',int:'Ladeboks',when:'I morgen',by:'Sara Lie',time:'Tirsdag'}],
+ me:null,cur:null,lastSaved:null,lead:{int:null,when:'I morgen'}});
+const STAFF={thomas:['Thomas Ruud','Tømrer'],liv:['Liv Aas','Maler'],emil:['Emil Haugen','Tømrer'],sara:['Sara Lie','Elektriker']};
+let S=INIT();
+const me=()=>USERS.find(u=>u.id===S.me);
+const job=id=>S.jobs.find(j=>j.id===id);
+/* Tilgangskontroll: alle oppslag går gjennom canSee() */
+const canSee=j=>!!(j&&me()&&j.co===me().co&&(me().role==='kontor'||j.who===me().id));
+const myJobs=()=>S.jobs.filter(j=>j.co===me().co&&j.who===me().id);
+const nextJob=()=>myJobs().find(j=>j.st==='plan');
+
+/* --- navigasjon --- */
+function go(s){
+ if(s==='home')s=me()&&me().role==='kontor'?'office':'today';
+ if(s!=='login'&&!me())s='login';
+ document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==='s-'+s));
+ $('#n-home').classList.toggle('on',s==='today'||s==='office');$('#n-lead').classList.toggle('on',s==='lead');
+ $('#nav').style.display=['today','office'].includes(s)?'grid':'none';
+ $('#app').scrollTop=0;render();ev('screen:'+s);}
+function openJob(id){const j=job(id);
+ if(!canSee(j)){ $('#denyTxt').textContent=j&&j.co!==me().co?'Dette oppdraget tilhører et annet firma.':'Du har ikke tilgang til dette oppdraget.';go('denied');ev('denied');return;}
+ S.cur=id;go('job');}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400);}
+
+/* --- render --- */
+function render(){
+ $('#users').innerHTML=Object.entries(CO).map(([k,c])=>`<div class="cohead"><i style="background:${c.col}"></i>${esc(c.name)}</div>`+USERS.filter(u=>u.co===k).map(u=>`<button class="user" data-login="${u.id}"><div class="av">${esc(u.name.split(' ').map(x=>x[0]).join(''))}</div><div class="sp"><div style="font-weight:700">${esc(u.name)}</div><div class="addr">${esc(u.title)} · ${u.role==='kontor'?'ser hele firmaets dag':'ser egne oppdrag'}</div></div></button>`).join('')).join('');
+ const u=me();if(!u)return;
+ const tag=`<i style="background:${CO[u.co].col}"></i>${esc(CO[u.co].name)}`;
+ $('#coTag').innerHTML=tag;$('#coTag2').innerHTML=tag;
+ $('#demoLine').textContent='Prototype med fiktive data · '+CO[u.co].name;
+ $('#n-home-l').textContent=u.role==='kontor'?'Oversikt':'I dag';
+ const mine=myJobs(),done=mine.filter(j=>j.st!=='plan').length;
+ $('#progtxt').textContent=done+' av '+mine.length+' oppdrag registrert';
+ $('#progbar').style.width=(mine.length?done/mine.length*100:0)+'%';
+ const n=nextJob();
+ $('#heroWrap').innerHTML=n?`<div class="lbl" style="margin-top:0">Neste oppdrag</div><div class="hero"><div class="t">${esc(n.t)}</div><h2>${esc(n.title)}</h2><div class="addr">${esc(n.addr)} · ${esc(n.cust)}</div>
+  <div class="acts"><button class="btn sec" data-nav="${n.id}">${IC.nav}Naviger</button><button class="btn sec" data-call="${n.id}">${IC.tel}Ring</button></div>
+  <button class="btn pri big" style="margin-top:10px" data-job="${n.id}">Åpne oppdrag</button></div>`
+  :`<div class="hero" style="border-color:var(--ok)"><h2>Dagen er ferdig</h2><div class="addr">Alle oppdrag er registrert. God tur hjem!</div></div>`;
+ const rest=mine.filter(j=>j!==n);$('#restLbl').style.display=rest.length?'block':'none';
+ $('#list').innerHTML=rest.map(j=>`<button class="job" data-job="${j.id}"><span class="tm">${esc(j.t)}</span><span class="sp"><div class="nm">${esc(j.title)}</div><div class="ad">${esc(j.addr)}</div></span><span class="pill ${STAT[j.st][1]}">${STAT[j.st][0]}</span></button>`).join('');
+ const j=job(S.cur);
+ if(j&&canSee(j)){$('#jTitleBar').textContent=j.t+' · '+j.title;
+  $('#jobBody').innerHTML=`<div class="card"><div class="row"><span class="pill ${STAT[j.st][1]}">${STAT[j.st][0]}</span><span class="sp"></span><span class="addr" style="font-size:13px">${esc(j.id)}</span></div><p class="big1" style="margin-top:10px">${esc(j.title)}</p><div class="addr">Kl. ${esc(j.t)}</div></div>
+  <div class="card"><h3>Adresse</h3><div class="row"><div class="sp" style="font-weight:700;font-size:17px">${esc(j.addr)}</div><button class="btn sec" data-nav="${j.id}">${IC.nav}Kart</button></div></div>
+  <div class="card"><h3>Kontaktperson</h3><div class="person"><div class="av">${esc(j.cust.split(' ').map(x=>x[0]).join('').slice(0,2))}</div><div class="sp"><div style="font-weight:700;font-size:17px">${esc(j.cust)}</div><div class="addr">${esc(j.role)} · ${esc(j.tel)}</div></div></div>
+   <div class="acts"><button class="btn pri" data-call="${j.id}">${IC.tel}Ring</button><button class="btn sec" data-sms="${j.id}">${IC.sms}SMS</button></div></div>
+  ${j.info?`<div class="card"><h3>Info fra kontoret</h3><div>${esc(j.info)}</div></div>`:''}${j.note?`<div class="card"><h3>Registrert notat</h3><div>${esc(j.note)}</div></div>`:''}`;
+  $('#rTitle').textContent='Registrer: '+j.title;
+  $('#regBtn').textContent=j.st==='plan'?'Registrer jobb':'Endre registrering';}
+ renderReg();renderLead();renderOffice();
+}
+let R={st:null,tags:[]};
+function renderReg(){
+ $('#opts').innerHTML=OPTS.map(o=>`<button class="opt ${R.st===o[0]?'sel':''}" data-opt="${o[0]}">${o[1]}<small>${o[2]}</small></button>`).join('');
+ $('#tags').innerHTML=TAGS.map(t=>`<button class="chip ${R.tags.includes(t)?'sel':''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('');
+ const b=$('#saveBtn');b.disabled=!R.st;b.textContent=R.st?'Lagre – '+STAT[R.st][0].toLowerCase():'Velg status først';
+}
+function renderLead(){
+ $('#lInt').innerHTML=['Terrasse','Bad','Kjøkken','Vinduer/dører','Ladeboks','Annet'].map(t=>`<button class="chip ${S.lead.int===t?'sel':''}" data-int="${t}">${t}</button>`).join('');
+ $('#lWhen').innerHTML=['I morgen','Om 3 dager','Neste uke'].map(t=>`<button class="chip ${S.lead.when===t?'sel':''}" data-when="${t}">${t}</button>`).join('');
+}
+function dueText(w){const d=new Date();d.setDate(d.getDate()+(w==='I morgen'?1:w==='Om 3 dager'?3:7));return d.toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'numeric'}).replace(/\.$/,'');}
+function renderOffice(){
+ const u=me();if(!u||u.role!=='kontor')return;
+ const cj=S.jobs.filter(j=>j.co===u.co);
+ const c=k=>cj.filter(j=>j.st===k).length;
+ const cl=S.leads.filter(l=>l.co===u.co&&!l.done);
+ $('#stats').innerHTML=`<div class="st"><b>${c('ok')}</b><span>Ferdig</span></div><div class="st"><b>${c('plan')+c('part')}</b><span>Planlagt / pågår</span></div><div class="st r"><b>${c('fu')+c('away')}</b><span>Trenger oppfølging</span></div><div class="st"><b>${cl.length}</b><span>Henvendelser</span></div>`;
+ const urg=cj.filter(j=>j.st==='fu'||j.st==='away');
+ $('#urgent').innerHTML=urg.map(j=>`<button class="urg" data-urg="${esc(j.id)}"><b>${esc(j.title)}</b><div style="font-size:14px">${esc(STAFF[j.who][0])} · ${esc(j.note||STAT[j.st][0])}</div></button>`).join('')||'<div class="muted">Ingenting haster</div>';
+ $('#leads').innerHTML=cl.map(l=>`<div class="lead"><div class="row"><div class="sp"><b>${esc(l.name)}</b><div class="addr" style="font-size:14px">${esc(l.int||'Interesse ikke valgt')} · fra ${esc(l.by)}${l.tel?' · '+esc(l.tel):''}</div><div style="font-size:13px;font-weight:700;color:var(--amb);margin-top:4px">Følg opp ${esc(l.due||l.when.toLowerCase())}</div></div><button class="small" data-leaddone="${l.id}">Fulgt opp</button></div></div>`).join('')||'<div class="muted" style="font-size:14px">Ingen åpne henvendelser</div>';
+ const people=[...new Set(cj.map(j=>j.who))];
+ $('#emps').innerHTML=people.map(p=>{const js=cj.filter(j=>j.who===p);return `<div class="emp"><div class="row"><b class="sp">${esc(STAFF[p][0])}</b><span class="addr">${esc(STAFF[p][1])} · ${js.filter(x=>x.st!=='plan').length}/${js.length}</span></div>${js.map(x=>`<div class="mini"><span>${esc(x.t)} ${esc(x.title)}</span><span class="pill ${STAT[x.st][1]}">${STAT[x.st][0]}</span></div>`).join('')}</div>`}).join('');
+}
+function now(){if(FAKE)return FAKE;const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+let FAKE=null;
+function clock(){const t=now();$('#clk').textContent=t;const h=+t.slice(0,2);const u=me();$('#hi').textContent=(h<10?'God morgen':h<17?'God dag':'God kveld')+(u?', '+u.name.split(' ')[0]:'');}
+
+/* --- handlinger --- */
+document.addEventListener('click',e=>{if(e.target.closest('#phone')&&e.target.closest('button,input,label,textarea'))tap();},true);
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ const d=t.dataset;
+ if(d.login){S.me=d.login;go('home');clock();ev('login:'+d.login);}
+ else if(d.go){if(d.go==='login'){S.me=null;S.cur=null;}if(d.go==='lead')resetLead();go(d.go);clock();}
+ else if(d.job){openJob(d.job);}
+ else if(d.nav){toast('Åpner kartappen med '+job(d.nav).addr+' (demo)');ev('nav:'+d.nav);}
+ else if(d.call){toast('Ringer '+job(d.call).cust+' (demo)');ev('call:'+d.call);}
+ else if(d.sms){toast('SMS til '+job(d.sms).cust+': «Er på vei, ca. 10 min» (demo)');ev('call:'+d.sms);}
+ else if(d.open){$('#'+d.open).classList.add('on');ev('privacy');}
+ else if(d.close){$('#'+d.close).classList.remove('on');}
+ else if(d.opt){R.st=d.opt;renderReg();}
+ else if(d.tag){R.tags=R.tags.includes(d.tag)?R.tags.filter(x=>x!==d.tag):[...R.tags,d.tag];renderReg();}
+ else if(d.int){S.lead.int=S.lead.int===d.int?null:d.int;renderLead();}
+ else if(d.when){S.lead.when=d.when;renderLead();}
+ else if(d.urg){toast('Oppfølging åpnet – ring den ansatte eller kunden (demo)');ev('urg');}
+ else if(d.leaddone){const l=S.leads.find(x=>x.id===d.leaddone);l.done=true;renderOffice();toast('Henvendelsen er markert som fulgt opp');}
+});
+$('#regBtn').onclick=()=>{const j=job(S.cur);R={st:j.st==='plan'?null:j.st,tags:j.tags||[]};$('#note').value=j.rawNote||'';go('reg');};
+$('#saveBtn').onclick=()=>{const j=job(S.cur);S.lastSaved={id:j.id,prev:{st:j.st,tags:j.tags,note:j.note,rawNote:j.rawNote}};
+ j.st=R.st;j.tags=R.tags;j.rawNote=$('#note').value.trim();j.note=[...R.tags,j.rawNote].filter(Boolean).join(', ');
+ $('#dRing').className='ring';
+ $('#dTitle').textContent='Registrert '+now();$('#dSub').textContent='Kontoret i '+CO[me().co].name+' ser nå: «'+STAT[j.st][0]+'»'+(j.note?' – '+j.note:'');
+ const n=nextJob();$('#dNext').innerHTML=n?`<div class="lbl" style="margin-top:0">Neste oppdrag</div><div style="font-weight:800;font-size:18px">${esc(n.t)} · ${esc(n.title)}</div><div class="addr">${esc(n.addr)}</div><button class="btn pri big" style="margin-top:12px" data-job="${n.id}">Gå til neste</button>`:`<b>Alle oppdrag er registrert</b><button class="btn pri big" style="margin-top:12px" data-go="home">Til dagsoversikten</button>`;
+ $('#undoBtn').style.display='flex';go('done');ev('saved:'+j.id+':'+j.st+':'+R.tags.join('|'));};
+$('#undoBtn').onclick=()=>{const s=S.lastSaved;if(!s)return;
+ if(s.lead){S.leads=S.leads.filter(l=>l.id!==s.lead);S.lastSaved=null;toast('Henvendelsen er slettet');go('home');return;}
+ const j=job(s.id);Object.assign(j,s.prev);S.lastSaved=null;S.cur=j.id;toast('Registreringen er angret');go('job');};
+function resetLead(){S.lead={int:null,when:'I morgen'};['#lName','#lTel'].forEach(s=>{$(s).value='';$(s).classList.remove('bad')});$('#lConsent').checked=false;$('#consentBox').classList.remove('bad');['#eName','#eTel','#eConsent'].forEach(s=>$(s).textContent='');}
+function validLead(){
+ const name=$('#lName').value.trim(),tel=$('#lTel').value.replace(/\s/g,''),c=$('#lConsent').checked;let ok=true;
+ const set=(inp,err,msg)=>{if(inp)inp.classList.toggle('bad',!!msg);$(err).textContent=msg||'';if(msg)ok=false;};
+ set($('#lName'),'#eName',name.length<2?'Skriv inn navnet til kunden.':'');
+ set($('#lTel'),'#eTel',tel&&!/^[2-9]\d{7}$/.test(tel)?'Telefonnummeret må ha 8 siffer, f.eks. 412 34 567.':'');
+ $('#consentBox').classList.toggle('bad',!!(tel&&!c));$('#eConsent').textContent=tel&&!c?'Bekreft at kunden har sagt ja før du lagrer telefonnummeret.':'';if(tel&&!c)ok=false;
+ return ok;}
+$('#leadSave').onclick=()=>{if(!validLead()){ev('leaderror');return;}
+ const tel=$('#lTel').value.replace(/\s/g,'');const id='L'+Date.now();
+ S.leads.unshift({id,co:me().co,name:$('#lName').value.trim(),tel:tel?tel.replace(/(\d{3})(\d{2})(\d{3})/,'$1 $2 $3'):'',int:S.lead.int,when:S.lead.when,due:dueText(S.lead.when),by:me().name,time:now()});
+ S.lastSaved={lead:id};$('#dRing').className='ring';
+ $('#dTitle').textContent='Henvendelse lagret';$('#dSub').textContent='Kontoret i '+CO[me().co].name+' får påminnelse '+dueText(S.lead.when)+'.';
+ $('#dNext').innerHTML=`<b>${esc($('#lName').value.trim())}</b><div class="addr">${esc(S.lead.int||'Interesse ikke valgt')}${tel?' · telefon lagret med samtykke':''}</div><button class="btn pri big" style="margin-top:12px" data-go="home">Tilbake</button>`;
+ go('done');ev('lead');};
+['#lName','#lTel','#lConsent'].forEach(s=>$(s).addEventListener('input',()=>{if($('#eName').textContent||$('#eTel').textContent||$('#eConsent').textContent)validLead();}));
+$('#denyBack').onclick=()=>{go('home');ev('denyback');};
+/* lenke til oppdrag via #oppdrag-ID */
+function fromHash(){const m=location.hash.match(/^#oppdrag-([A-Z]-\d+)$/);if(m&&me())openJob(m[1]);}
+try{window.addEventListener('hashchange',fromHash);}catch(_){}
+
+/* --- testmodus --- */
+const TASKS=[
+ {id:'T1',u:'emil',t:'Finn dagens første oppdrag og hvem du skal kontakte (S1)',ok:e=>e==='screen:job'&&S.cur==='N-101'||e==='call:N-101'},
+ {id:'T2',u:'emil',t:'Registrer at første jobb er ferdig, og at kunden vil ha tilbud (S2)',ok:e=>/^saved:N-101:ok:.*Kunden vil ha tilbud/.test(e)},
+ {id:'T3',u:'emil',t:'Registrer en interessert nabo med telefonnummer, så hen ikke blir glemt (S5)',ok:e=>e==='lead'&&S.leads[0]&&S.leads[0].tel},
+ {id:'T4',u:'line',t:'Som kontorleder: finn oppdraget som trenger oppfølging (S3)',ok:e=>e==='urg'},
+ {id:'T5',u:'emil',t:'Finn ut hva kontoret kan se om deg (S4)',ok:e=>e==='privacy'},
+ {id:'T6',u:'emil',t:'Du har fått en lenke til et oppdrag i et annet firma. Åpne den og kom deg tilbake til din oversikt (separasjon)',ok:e=>e==='denyback',pre:()=>setTimeout(()=>openJob('F-301'),400)}];
+let run=null,results=[],tick=null;
+function tap(){if(run)run.taps++;}
+function ev(e){if(run&&run.task.ok(e))stop('Fullført');}
+function start(i){if(run)stop('Avbrutt');const k=TASKS[i];S=INIT();R={st:null,tags:[]};S.me=k.u;go('home');clock();run={task:k,t0:performance.now(),taps:0};if(k.pre)k.pre();tick=setInterval(drawTasks,200);drawTasks();}
+function stop(o){if(!run)return;results.push({p:$('#tp').value||'?',id:run.task.id,s:((performance.now()-run.t0)/1000).toFixed(1),taps:run.taps,o});run=null;clearInterval(tick);drawTasks();drawRes();}
+function drawTasks(){$('#tasks').innerHTML=TASKS.map((k,i)=>{const r=run&&run.task===k;return `<div class="task ${r?'run':''}"><b>${k.id}</b><div>${k.t}</div>${r?`<div class="row"><span class="live">${((performance.now()-run.t0)/1000).toFixed(1)} s · ${run.taps} trykk</span><span class="sp"></span><button class="tbtn" data-stop="Fullført">Fullført</button><button class="tbtn" data-stop="Ga opp">Ga opp</button></div>`:`<button class="tbtn go" data-start="${i}">Start ${k.id}</button>`}</div>`}).join('');}
+function drawRes(){$('#resBody').innerHTML=results.map(r=>`<tr><td>${esc(r.p)}</td><td>${r.id}</td><td>${r.s} s</td><td>${r.taps}</td><td>${r.o}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Ingen målinger ennå</td></tr>';}
+$('#panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.start)start(+b.dataset.start);if(b.dataset.stop)stop(b.dataset.stop);
+ if(b.id==='reset'){if(run)stop('Avbrutt');S=INIT();R={st:null,tags:[]};go('login');toast('Prototypen er nullstilt');}
+ if(b.id==='copy'){const txt='Person;Oppgave;Tid (s);Trykk;Utfall\n'+results.map(r=>[r.p,r.id,r.s,r.taps,r.o].join(';')).join('\n');const box=$('#copyBox');box.style.display='block';box.value=txt;
+  try{navigator.clipboard.writeText(txt).then(()=>b.textContent='Kopiert!',()=>{box.select();b.textContent='Merk og kopier teksten under';});}catch(_){box.select();}}});
+$('#ptog').onclick=()=>$('#panel').classList.toggle('on');
+try{const d=new Date();const f=new Intl.DateTimeFormat('nb-NO',{weekday:'long',day:'numeric',month:'long'}).format(d);$('#dato').textContent=f.charAt(0).toUpperCase()+f.slice(1);}catch(_){}
+window.__proto={fake:t=>{FAKE=t;clock();},go,openJob,login:id=>{S.me=id;go('home');clock();},S:()=>S,start};
+drawTasks();render();clock();setInterval(clock,30000);
+}
+</script>
+</body>
+</html>
